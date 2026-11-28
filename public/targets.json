@@ -1,5 +1,5 @@
 {
-  "updated": "2026-11-28T13:00:13-07:00",
+  "updated": "2026-11-28T16:01:59-07:00",
   "days": {
     "2026-11-21": {
       "kcal": 3472,
@@ -80,9 +80,9 @@
     },
     "2026-11-28": {
       "kcal": 3496,
-      "protein": 136,
+      "protein": 149,
       "carbs": 350,
-      "fat": 173,
+      "fat": 167,
       "day_type": "loading",
       "planned_kj": 1750,
       "actual_kj": 1243,
@@ -91,9 +91,9 @@
     },
     "2026-11-29": {
       "kcal": 2291,
-      "protein": 136,
+      "protein": 149,
       "carbs": 229,
-      "fat": 92,
+      "fat": 86,
       "day_type": "easy",
       "planned_kj": 406,
       "actual_kj": null,
