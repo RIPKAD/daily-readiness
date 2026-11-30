@@ -1,5 +1,5 @@
 {
-  "updated": "2026-11-29T15:03:46-07:00",
+  "updated": "2026-11-30T06:22:25-07:00",
   "days": {
     "2026-11-21": {
       "kcal": 3472,
@@ -110,6 +110,17 @@
       "actual_kj": null,
       "revised": false,
       "note": "Easy day, 250 kcal deficit, 406 kJ planned"
+    },
+    "2026-12-01": {
+      "kcal": 3043,
+      "protein": 149,
+      "carbs": 304,
+      "fat": 136,
+      "day_type": "loading",
+      "planned_kj": 813,
+      "actual_kj": null,
+      "revised": false,
+      "note": "Loading day, no deficit, 813 kJ planned"
     }
   }
 }
