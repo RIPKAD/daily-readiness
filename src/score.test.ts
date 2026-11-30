@@ -48,6 +48,7 @@ describe('score math', () => {
       '8 High',
     ]);
     expect(FATIGUE.map((option) => `${option.value} ${option.label}`)).toEqual([
+      '0 None',
       '1 Very Low',
       '2 Low',
       '3 Average',
@@ -157,6 +158,31 @@ describe('score math', () => {
     );
     expect(low.contributions[0].z).toBeGreaterThan(0);
     expect(low.score).toBeGreaterThan(50);
+  });
+
+  it('treats fatigue 0 as None, better than Very Low, without remapping 1–5', () => {
+    const dates = Array.from({ length: 7 }, (_, index) => addDays('2026-07-01', index));
+    const baseline = [2, 3, 2, 3, 2, 3, 2];
+    const none = scoreDay(
+      series('fatigue', dates, baseline, { date: '2026-07-08', value: 0 }),
+      '2026-07-08',
+      settings(),
+    );
+    const veryLow = scoreDay(
+      series('fatigue', dates, baseline, { date: '2026-07-08', value: 1 }),
+      '2026-07-08',
+      settings(),
+    );
+    expect(none.status).toBe('ready');
+    expect(none.contributions[0].value).toBe(0);
+    expect(none.contributions[0].z).toBeGreaterThan(veryLow.contributions[0].z);
+    expect(none.score).toBeGreaterThan(veryLow.score!);
+    expect(none.score).toBeGreaterThanOrEqual(0);
+    expect(none.score).toBeLessThanOrEqual(100);
+
+    // Stored 1 still means Very Low and scores the same as it did on the 1–5 scale.
+    expect(veryLow.contributions[0].value).toBe(1);
+    expect(veryLow.score).toBeGreaterThan(50);
   });
 
   it('scores the other metrics when fatigue is missing', () => {

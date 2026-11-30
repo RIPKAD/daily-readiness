@@ -86,6 +86,42 @@ describe('backup exchange', () => {
     expect(oldCsv.checkins[0].fatigue).toBeNull();
   });
 
+  it('round-trips fatigue 0 as None and leaves existing 1–5 values alone', () => {
+    const none = blankCheckIn('2026-11-30');
+    none.fatigue = 0;
+    const veryLow = blankCheckIn('2026-11-29');
+    veryLow.fatigue = 1;
+    const json = detectImport(exportBackup({
+      settings: defaultSettings(),
+      checkins: [none, veryLow],
+      workouts: [],
+      benchmarks: [],
+    }));
+    expect(json.kind).toBe('json');
+    if (json.kind !== 'json') return;
+    expect(json.backup.checkins.find((row) => row.date === '2026-11-30')?.fatigue).toBe(0);
+    expect(json.backup.checkins.find((row) => row.date === '2026-11-29')?.fatigue).toBe(1);
+
+    const csv = detectImport(exportCheckinsCsv([none, veryLow]));
+    expect(csv.kind).toBe('checkins');
+    if (csv.kind !== 'checkins') return;
+    expect(csv.checkins.find((row) => row.date === '2026-11-30')?.fatigue).toBe(0);
+    expect(csv.checkins.find((row) => row.date === '2026-11-29')?.fatigue).toBe(1);
+
+    const rejected = detectImport(JSON.stringify({
+      kind: 'daily-readiness',
+      version: 1,
+      checkins: [
+        { date: '2026-11-28', fatigue: 6 },
+        { date: '2026-11-27', fatigue: -1 },
+      ],
+    }));
+    expect(rejected.kind).toBe('json');
+    if (rejected.kind !== 'json') return;
+    expect(rejected.backup.checkins[0].fatigue).toBeNull();
+    expect(rejected.backup.checkins[1].fatigue).toBeNull();
+  });
+
   it('loads old workout logs and keeps kilojoules when a newer log has them', () => {
     const detected = detectImport(JSON.stringify({
       kind: 'daily-readiness',

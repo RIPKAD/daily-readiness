@@ -29,6 +29,7 @@ export const SORENESS: ScaleOption[] = [
 ];
 
 export const FATIGUE: ScaleOption[] = [
+  { value: 0, label: 'None' },
   { value: 1, label: 'Very Low' },
   { value: 2, label: 'Low' },
   { value: 3, label: 'Average' },
