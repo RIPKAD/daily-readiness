@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-03T13:00:22-07:00",
+  "updated": "2026-12-04T06:19:48-07:00",
   "days": {
     "2026-11-21": {
       "kcal": 3472,
@@ -154,6 +154,17 @@
       "actual_kj": null,
       "revised": false,
       "note": "Loading day, maintenance, 1,000 kJ planned"
+    },
+    "2026-12-05": {
+      "kcal": 4506,
+      "protein": 149,
+      "carbs": 451,
+      "fat": 234,
+      "day_type": "loading",
+      "planned_kj": 2000,
+      "actual_kj": null,
+      "revised": false,
+      "note": "Loading day, maintenance, 2,000 kJ planned"
     }
   }
 }
