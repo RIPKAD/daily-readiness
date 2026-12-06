@@ -12,7 +12,7 @@ import {
   type MetricReading,
   type WorkoutPair,
 } from './score';
-import { FATIGUE, FEELING, MOOD, SLEEP_QUALITY, SORENESS, STRESS, metricMeta } from './scales';
+import { FATIGUE, FEELING, METRICS, MOOD, SLEEP_QUALITY, SORENESS, STRESS, metricMeta } from './scales';
 import type { MetricKey, Settings } from './types';
 
 function settings(weights = defaultWeights()): Settings {
@@ -89,18 +89,58 @@ describe('score math', () => {
     expect(defaultWeights().fatigue).toBe(1.5);
   });
 
-  it('starts with rMSSD and overall feeling weighted highest', () => {
-    const weights = defaultWeights();
+  it('starts with overall feeling weighted highest and leaves HRV out of the score', () => {
+    const weights = defaultWeights() as Record<string, number>;
     const highest = Math.max(...Object.values(weights));
-    expect(weights.hrvRmssd).toBe(highest);
     expect(weights.feeling).toBe(highest);
-    expect(weights.hrvRmssd).toBeGreaterThan(weights.restingHr);
+    expect(weights.feeling).toBeGreaterThan(weights.restingHr);
+    expect(weights.hrvRmssd).toBeUndefined();
+    expect(weights.hrvSdnn).toBeUndefined();
+    expect(Object.keys(weights).sort()).toEqual(['feeling', 'fatigue', 'mood', 'restingHr', 'sleepQuality', 'soreness', 'stress'].sort());
+  });
+
+  it('ignores rMSSD and SDNN even when a day has them and a stale weight is saved', () => {
+    const dates = Array.from({ length: 10 }, (_, index) => addDays('2026-08-01', index));
+    const base: MetricReading[] = dates.map((date, index) => ({ date, restingHr: 50 + (index % 3), feeling: 5 + (index % 2) }));
+    const today = { date: '2026-08-11', restingHr: 52, feeling: 6 };
+    const plain = scoreDay([...base, today], '2026-08-11', settings());
+    const staleSettings: Settings = { baselineDays: 42, weights: { ...defaultWeights(), hrvRmssd: 3, hrvSdnn: 1.5 } as Settings['weights'], weeklyKjTarget: null };
+    const withHrv = scoreDay(
+      [
+        ...base.map((entry, index) => ({ ...entry, hrvRmssd: 40 + index * 3, hrvSdnn: 60 + index })),
+        { ...today, hrvRmssd: 5, hrvSdnn: 10 },
+      ],
+      '2026-08-11',
+      staleSettings,
+    );
+    expect(withHrv.score).toBe(plain.score);
+    expect(withHrv.contributions.map((item) => item.key as string)).not.toContain('hrvRmssd');
+    expect(withHrv.contributions.map((item) => item.key as string)).not.toContain('hrvSdnn');
+  });
+
+  it('keeps the scale: remaining weights are normalized so points still sum to score minus 50', () => {
+    const dates = Array.from({ length: 10 }, (_, index) => addDays('2026-09-01', index));
+    const entries: MetricReading[] = dates.map((date, index) => ({
+      date,
+      restingHr: 50 + (index % 4),
+      sleepQuality: 3 + (index % 3),
+      soreness: 1 + (index % 4),
+      fatigue: index % 3,
+      stress: 2 + (index % 3),
+      mood: 1 + (index % 3),
+      feeling: 4 + (index % 4),
+    }));
+    entries.push({ date: '2026-09-11', restingHr: 49, sleepQuality: 6, soreness: 2, fatigue: 1, stress: 2, mood: 3, feeling: 7 });
+    const result = scoreDay(entries, '2026-09-11', settings());
+    expect(result.contributions).toHaveLength(7);
+    const total = result.contributions.reduce((sum, item) => sum + item.points, 0);
+    expect(result.score).toBeCloseTo(50 + total, 8);
   });
 
   it('computes a hand-checked z-score and maps it to 50 + 15z', () => {
     const dates = ['2026-01-01', '2026-01-02', '2026-01-03', '2026-01-04', '2026-01-05', '2026-01-06', '2026-01-07'];
     const values = [40, 50, 60, 70, 80, 90, 100];
-    const entries = series('hrvRmssd', dates, values, { date: '2026-01-08', value: 100 });
+    const entries = series('feeling', dates, values, { date: '2026-01-08', value: 100 });
     const sd = Math.sqrt(2800 / 6);
     expect(sampleStd(values)).toBeCloseTo(sd, 8);
     const z = 30 / sd;
@@ -136,6 +176,7 @@ describe('score math', () => {
     expect(metricMeta('fatigue').higherIsBetter).toBe(false);
     expect(metricMeta('stress').higherIsBetter).toBe(false);
     expect(metricMeta('hrvRmssd').higherIsBetter).toBe(true);
+    expect(METRICS.map((metric) => metric.key as string)).not.toContain('hrvRmssd');
   });
 
   it('inverts fatigue so a higher value lowers the score', () => {
@@ -187,10 +228,10 @@ describe('score math', () => {
 
   it('scores the other metrics when fatigue is missing', () => {
     const dates = Array.from({ length: 7 }, (_, index) => addDays('2026-08-01', index));
-    const entries = series('hrvRmssd', dates, [50, 52, 48, 51, 49, 50, 53], { date: '2026-08-08', value: 60 });
+    const entries = series('feeling', dates, [50, 52, 48, 51, 49, 50, 53], { date: '2026-08-08', value: 60 });
     const result = scoreDay(entries, '2026-08-08', settings());
     expect(result.status).toBe('ready');
-    expect(result.contributions.map((item) => item.key)).toEqual(['hrvRmssd']);
+    expect(result.contributions.map((item) => item.key)).toEqual(['feeling']);
     expect(result.score).toBeGreaterThan(50);
 
     const explicit = entries.map((entry) => ({ ...entry, fatigue: null }));
@@ -215,9 +256,9 @@ describe('score math', () => {
 
   it('uses only the previous window and ignores the morning being scored', () => {
     const entries: MetricReading[] = [
-      { date: '2026-01-17', hrvRmssd: 999 },
-      ...Array.from({ length: 7 }, (_, index) => ({ date: addDays('2026-01-18', index), hrvRmssd: 50 })),
-      { date: '2026-03-01', hrvRmssd: 50 },
+      { date: '2026-01-17', feeling: 999 },
+      ...Array.from({ length: 7 }, (_, index) => ({ date: addDays('2026-01-18', index), feeling: 50 })),
+      { date: '2026-03-01', feeling: 50 },
     ];
     const result = scoreDay(entries, '2026-03-01', settings());
     expect(result.status).toBe('ready');
@@ -243,32 +284,32 @@ describe('score math', () => {
     const dates = Array.from({ length: 7 }, (_, index) => addDays('2026-05-01', index));
     const entries: MetricReading[] = dates.map((date, index) => ({
       date,
-      hrvRmssd: 47 + index,
+      sleepQuality: 3 + (index % 3),
       feeling: index % 2 === 0 ? 5 : 3,
     }));
-    entries.push({ date: '2026-05-08', hrvRmssd: 80, feeling: 1 });
+    entries.push({ date: '2026-05-08', sleepQuality: 7, feeling: 1 });
     const weights = defaultWeights();
-    weights.hrvRmssd = 3;
+    weights.sleepQuality = 3;
     weights.feeling = 1;
     for (const key of Object.keys(weights) as (keyof typeof weights)[]) {
-      if (key !== 'hrvRmssd' && key !== 'feeling') weights[key] = 0;
+      if (key !== 'sleepQuality' && key !== 'feeling') weights[key] = 0;
     }
     const result = scoreDay(entries, '2026-05-08', settings(weights));
     expect(result.status).toBe('ready');
     const points = result.contributions.reduce((sum, item) => sum + item.points, 0);
     const raw = 50 + points;
     expect(result.score).toBeCloseTo(Math.min(100, Math.max(0, raw)), 8);
-    expect(result.contributions.find((item) => item.key === 'hrvRmssd')!.points).toBeGreaterThan(0);
+    expect(result.contributions.find((item) => item.key === 'sleepQuality')!.points).toBeGreaterThan(0);
     expect(result.contributions.find((item) => item.key === 'feeling')!.points).toBeLessThan(0);
 
     const extreme = scoreDay(
-      series('hrvRmssd', dates, [40, 42, 38, 41, 39, 40, 43], { date: '2026-05-08', value: 400 }),
+      series('feeling', dates, [40, 42, 38, 41, 39, 40, 43], { date: '2026-05-08', value: 400 }),
       '2026-05-08',
       settings(),
     );
     expect(extreme.score).toBe(100);
     const floor = scoreDay(
-      series('hrvRmssd', dates, [80, 82, 78, 81, 79, 80, 83], { date: '2026-05-08', value: 5 }),
+      series('feeling', dates, [80, 82, 78, 81, 79, 80, 83], { date: '2026-05-08', value: 5 }),
       '2026-05-08',
       settings(),
     );

@@ -12,6 +12,7 @@ import { METRIC_KEYS } from '../types';
 import { formatNumber, lbToKg, roundTo } from '../units';
 import { append, button, el, field, showToast } from '../ui';
 import { mountHrvImport } from './hrv-panel';
+import { hrvAlertCards } from './hrv-indicator';
 
 document.addEventListener('dr-hrv', () => refreshTodayFromStore());
 
@@ -48,6 +49,9 @@ export function renderToday(main: HTMLElement): void {
   const scorePanel = el('section', 'score-card');
   scorePanel.id = 'score-panel';
   main.append(scorePanel);
+  const hrvAlert = el('div');
+  hrvAlert.id = 'hrv-alert';
+  main.append(hrvAlert);
 
   const form = el('form', 'stack');
   form.noValidate = true;
@@ -74,8 +78,8 @@ export function renderToday(main: HTMLElement): void {
   });
 
   form.append(field('Resting HR', resting, 'bpm'));
-  form.append(field('HRV rMSSD', rmssd, 'ms'));
-  form.append(field('HRV SDNN', sdnn, 'ms'));
+  form.append(field('HRV rMSSD', rmssd, 'ms · not in the score; feeds the long-term HRV indicator'));
+  form.append(field('HRV SDNN', sdnn, 'ms · optional, not used'));
   const weightField = field('Weight', weight, 'pounds');
   weightField.append(weightHint);
   form.append(weightField);
@@ -189,9 +193,19 @@ function wire(
   });
 }
 
+function paintHrvAlert(): void {
+  const host = document.getElementById('hrv-alert');
+  if (!host) return;
+  host.replaceChildren();
+  if (!draft || state.preview) return;
+  const cards = hrvAlertCards(withDraft(state.checkins, draft), draft.date);
+  if (cards) host.append(cards);
+}
+
 function paintScore(panel: HTMLElement): void {
   panel.className = 'score-card';
   panel.replaceChildren();
+  paintHrvAlert();
   if (!draft) return;
   const example = state.preview ? exampleLog() : null;
   const entries = example ? example.checkins : withDraft(state.checkins, draft);

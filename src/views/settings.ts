@@ -159,6 +159,7 @@ export function renderSettings(main: HTMLElement): void {
   const scoreError = el('p', 'form-error');
   main.append(field('Baseline window (days)', baseline, 'Default 42. The morning being scored is not part of its own baseline.'));
   main.append(field('Weekly kJ target', target, 'Optional. Monday–Sunday mechanical work from intervals.icu. Leave blank if you do not want a target.'));
+  main.append(el('p', 'hint', 'HRV (rMSSD, SDNN) is not part of the score. It feeds the separate long-term HRV indicator on History.'));
   main.append(weightStack);
   main.append(scoreError);
   main.append(button('Save score settings', 'primary', () => {

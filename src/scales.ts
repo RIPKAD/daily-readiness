@@ -1,4 +1,4 @@
-import type { MetricKey, WorkoutQuality } from './types';
+import type { MetricKey, ScoreKey, WorkoutQuality } from './types';
 
 export type ScaleOption = { value: number; label: string };
 
@@ -99,7 +99,8 @@ export type MetricMeta = {
   hint: string;
 };
 
-export const METRICS: MetricMeta[] = [
+/** Metrics in the readiness score. */
+export const METRICS: (MetricMeta & { key: ScoreKey })[] = [
   {
     key: 'restingHr',
     label: 'Resting HR',
@@ -107,22 +108,6 @@ export const METRICS: MetricMeta[] = [
     higherIsBetter: false,
     defaultWeight: 1.5,
     hint: 'Lower than your usual is better.',
-  },
-  {
-    key: 'hrvRmssd',
-    label: 'HRV rMSSD',
-    unit: 'ms',
-    higherIsBetter: true,
-    defaultWeight: 3,
-    hint: 'Higher than your usual is better.',
-  },
-  {
-    key: 'hrvSdnn',
-    label: 'HRV SDNN',
-    unit: 'ms',
-    higherIsBetter: true,
-    defaultWeight: 1.5,
-    hint: 'Higher than your usual is better.',
   },
   {
     key: 'sleepQuality',
@@ -174,8 +159,28 @@ export const METRICS: MetricMeta[] = [
   },
 ];
 
+/** Logged every morning but not scored. HRV feeds the long-term indicator instead. */
+export const HRV_METRICS: MetricMeta[] = [
+  {
+    key: 'hrvRmssd',
+    label: 'HRV rMSSD',
+    unit: 'ms',
+    higherIsBetter: true,
+    defaultWeight: 0,
+    hint: 'Higher than your usual is better.',
+  },
+  {
+    key: 'hrvSdnn',
+    label: 'HRV SDNN',
+    unit: 'ms',
+    higherIsBetter: true,
+    defaultWeight: 0,
+    hint: 'Higher than your usual is better.',
+  },
+];
+
 export function metricMeta(key: MetricKey): MetricMeta {
-  const found = METRICS.find((metric) => metric.key === key);
+  const found = [...METRICS, ...HRV_METRICS].find((metric) => metric.key === key);
   if (!found) throw new Error(`Unknown metric ${key}`);
   return found;
 }

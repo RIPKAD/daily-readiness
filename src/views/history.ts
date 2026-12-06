@@ -1,12 +1,13 @@
 import { lineChart } from '../chart';
 import { addDays, formatLong, formatShort, todayIso } from '../dates';
 import { scoreDay } from '../score';
-import { METRICS } from '../scales';
+import { HRV_METRICS, METRICS } from '../scales';
 import { state } from '../state';
 import { liftMarker } from '../strength';
 import { persistDatabase } from '../storage';
 import type { Benchmark, MetricKey } from '../types';
 import { button, el, field, showToast, uid } from '../ui';
+import { hrvTrendSection } from './hrv-indicator';
 
 type SeriesKey = 'score' | MetricKey | 'weightLb' | 'workout';
 
@@ -45,6 +46,7 @@ export function renderHistory(main: HTMLElement): void {
   const select = el('select');
   select.append(option('score', 'Readiness score'));
   for (const metric of METRICS) select.append(option(metric.key, metric.label));
+  for (const metric of HRV_METRICS) select.append(option(metric.key, `${metric.label} (not scored)`));
   select.append(option('weightLb', 'Weight (lb)'));
   select.append(option('workout', 'Workout quality'));
   select.value = series;
@@ -66,6 +68,8 @@ export function renderHistory(main: HTMLElement): void {
     main.append(chart);
     main.append(el('p', 'hint', `${first.label} to ${latest.label} · latest ${latest.value}`));
   }
+
+  hrvTrendSection(main, state.checkins, todayIso());
 
   const recentDates = [...new Set([
     ...state.checkins.map((checkin) => checkin.date),
@@ -178,7 +182,7 @@ function selectLabel(key: SeriesKey): string {
   if (key === 'score') return 'Readiness score';
   if (key === 'weightLb') return 'Weight';
   if (key === 'workout') return 'Workout quality';
-  return METRICS.find((metric) => metric.key === key)?.label ?? key;
+  return [...METRICS, ...HRV_METRICS].find((metric) => metric.key === key)?.label ?? key;
 }
 
 function option(value: string, label: string): HTMLOptionElement {

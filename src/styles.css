@@ -504,3 +504,19 @@ details.warmup summary {
 @media (prefers-reduced-motion: reduce) {
   * { scroll-behavior: auto; }
 }
+
+.hrv-alert {
+  margin-top: 14px;
+  padding: 14px;
+  border: 1px solid #6b5a30;
+  border-radius: 14px;
+  background: var(--amber-bg);
+}
+.hrv-alert.strong { border-color: #6b3a34; background: var(--red-bg); }
+.hrv-alert.note { border-color: var(--line); background: var(--card); }
+.hrv-alert-kicker { margin: 0; font-size: 13px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--amber); }
+.hrv-alert.strong .hrv-alert-kicker { color: var(--red); }
+.hrv-alert.note .hrv-alert-kicker { color: var(--ink-soft); }
+.hrv-alert-title { margin: 4px 0 0; font-family: var(--serif); font-weight: 500; font-size: 22px; line-height: 1.15; }
+.hrv-inline-warn { margin: 10px 0 0; color: var(--amber); font-size: 14px; }
+.text-link { display: inline-block; margin-top: 10px; color: var(--ink); font-size: 14px; }

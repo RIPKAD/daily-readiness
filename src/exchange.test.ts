@@ -76,7 +76,7 @@ describe('backup exchange', () => {
     expect(oldJson.backup.checkins[0].soreness).toBe(2);
     expect(oldJson.backup.checkins[0].fatigue).toBeNull();
     expect(oldJson.backup.settings?.weights.fatigue).toBe(1.5);
-    expect(oldJson.backup.settings?.weights.hrvRmssd).toBe(3);
+    expect((oldJson.backup.settings?.weights as Record<string, number>).hrvRmssd).toBeUndefined();
 
     const oldCsv = detectImport('date,resting_hr_bpm,soreness\n2026-11-02,46,3\n');
     expect(oldCsv.kind).toBe('checkins');

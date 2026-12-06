@@ -45,11 +45,13 @@ Android exports have used `YYYY-DD-MM`. If any date has a middle number above 12
 
 ## Score
 
+Scored metrics: resting HR, sleep quality, soreness, fatigue, stress, mood, overall feeling.
+
 For each metric with at least 7 values in the previous window (default 42 days, not including the morning being scored):
 
 1. z-score against that personal baseline, using the sample standard deviation.
 2. Flip the sign when lower is better: resting HR, soreness, fatigue, stress.
-3. Multiply by the weight. rMSSD and overall feeling start as the heaviest.
+3. Multiply by the weight. Overall feeling starts as the heaviest. HRV (rMSSD and SDNN) is not scored; see the HRV indicator below. Weights are divided by their sum, so removing a metric leaves the 0–100 scale unchanged.
 4. Take the weighted mean of those z-scores.
 5. `score = clamp(50 + 15 × weighted mean z, 0, 100)`.
 
@@ -92,3 +94,15 @@ Each day has its own kcal and macro targets. They are not copied to the next day
 - The weekly kJ target is optional and blank until it is set. The week is Monday–Sunday. The total is mechanical work from intervals.icu `icu_joules`, not calories.
 - Suggest-weights pairs a morning with the main workout quality for that calendar date. The main workout is the one marked Main, otherwise the most kilojoules, then the longest moving time, then the most recently updated log.
 - Deleting a morning removes it from this phone only. It does not clear the intervals.icu wellness record.
+
+## Long-term HRV indicator
+
+Not part of the score. rMSSD is still entered each morning (SDNN stays optional and unused); `src/hrv-trend.ts` reads it.
+
+- Everything uses ln(rMSSD). Baseline is the mean of the 60 days ending on the day being read, the normal band is baseline ± 0.5 SD of those 60 days, and the signal is the 7-day mean. Missing days are skipped.
+- Needs 14 mornings with rMSSD before it shows a band. Until then History says “Building baseline (n/60 days)”. It then uses whatever exists, up to 60 days.
+- **Sustained HRV drop: consider extended rest** shows on Today when the 7-day mean has been below the band for 3 or more logged mornings in a row. It is marked stronger when the 7-day resting HR mean is also above its 60-day mean by at least max(0.5 SD, 2 bpm).
+- **Possible overreach** note: 7-day mean above the band while the latest fatigue (last 3 days) is 4 or 5.
+- **HRV swinging more than usual** note: the 7-day CV of ln rMSSD is at least 1.5 times its median over the previous 60 days.
+- Flags pause when the latest rMSSD is more than 3 days old.
+- History has an HRV trend section with the 7-day line against the band. Thresholds are constants at the top of `hrv-trend.ts`.

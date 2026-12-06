@@ -1,6 +1,6 @@
 import { addDays } from './dates';
 import { METRICS, metricMeta } from './scales';
-import type { MetricKey, Settings } from './types';
+import type { MetricKey, ScoreKey, Settings } from './types';
 import { METRIC_KEYS } from './types';
 
 export const MIN_BASELINE_DAYS = 7;
@@ -15,7 +15,7 @@ export type Band = 'green' | 'amber' | 'red';
 export type MetricReading = { date: string } & Partial<Record<MetricKey, number | null>>;
 
 export type Contribution = {
-  key: MetricKey;
+  key: ScoreKey;
   label: string;
   value: number;
   z: number;
@@ -27,7 +27,7 @@ export type Contribution = {
 };
 
 export type Waiting = {
-  key: MetricKey;
+  key: ScoreKey;
   label: string;
   have: number;
   need: number;
@@ -43,8 +43,8 @@ export type ScoreResult = {
   waiting: Waiting[];
 };
 
-export function defaultWeights(): Record<MetricKey, number> {
-  const weights = {} as Record<MetricKey, number>;
+export function defaultWeights(): Record<ScoreKey, number> {
+  const weights = {} as Record<ScoreKey, number>;
   for (const metric of METRICS) weights[metric.key] = metric.defaultWeight;
   return weights;
 }
@@ -109,7 +109,8 @@ function baselineValues(entries: MetricReading[], key: MetricKey, date: string, 
 
 /**
  * Score one morning against prior days only.
- * Positive z means more ready: low resting HR, low soreness, low fatigue, low stress, high HRV and feelings.
+ * Positive z means more ready: low resting HR, low soreness, low fatigue, low stress, better sleep, mood and feeling.
+ * HRV (rMSSD, SDNN) is not scored; see hrv-trend.ts. Weights are normalized by their sum, so the 0-100 scale is unchanged.
  * score = clamp(50 + 15 × weighted mean z, 0, 100).
  * Each contribution's points are that metric's share of (score − 50) before clamping.
  */
@@ -181,7 +182,7 @@ export function scoreDay(entries: MetricReading[], date: string, settings: Pick<
 }
 
 export type SuggestionRow = {
-  key: MetricKey;
+  key: ScoreKey;
   label: string;
   pairs: number;
   r: number | null;

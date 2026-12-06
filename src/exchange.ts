@@ -396,7 +396,7 @@ export function cleanSettings(raw: unknown): Settings | null {
   const weights = defaultWeights();
   if (row.weights && typeof row.weights === 'object') {
     for (const key of METRIC_KEYS) {
-      const value = row.weights[key as MetricKey];
+      const value = (row.weights as Partial<Record<string, unknown>>)[key];
       if (typeof value === 'number' && Number.isFinite(value) && value >= 0) weights[key] = value;
     }
   }

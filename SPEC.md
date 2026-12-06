@@ -4,7 +4,7 @@ The app is a static site. Data stays on the phone (IndexedDB, with a localStorag
 
 ## Readiness
 
-A morning check-in scores resting HR, HRV, and subjective scales against a personal baseline. Lower resting HR, soreness, fatigue, and stress raise readiness. Suggest-weights uses the main workout of a day: the log marked Main, otherwise the most kilojoules, then the longest moving time, then the most recently updated log. Strength sessions are not workout logs and never become that main workout.
+A morning check-in scores resting HR and subjective scales (HRV is kept out of the score and drives a separate long-term indicator, see README) against a personal baseline. Lower resting HR, soreness, fatigue, and stress raise readiness. Suggest-weights uses the main workout of a day: the log marked Main, otherwise the most kilojoules, then the longest moving time, then the most recently updated log. Strength sessions are not workout logs and never become that main workout.
 
 ## Food
 

@@ -26,7 +26,7 @@ export function recommend(input: {
       title: 'Set a weight to score the morning',
       lede: 'The baseline is long enough, and every metric weight is zero.',
       points: [
-        'Give HRV rMSSD and overall feeling a weight in Settings, then come back.',
+        'Give overall feeling and resting HR a weight in Settings, then come back.',
         'Until then, keep the day aerobic and below LT1 and hold the weekly kilojoules steady.',
       ],
     };

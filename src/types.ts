@@ -9,6 +9,9 @@ export type MetricKey =
   | 'mood'
   | 'feeling';
 
+/** Metrics that feed the readiness score. HRV (rMSSD, SDNN) is logged but kept out of the score. */
+export type ScoreKey = Exclude<MetricKey, 'hrvRmssd' | 'hrvSdnn'>;
+
 export type WorkoutQuality = 1 | 3 | 5 | 7 | 9;
 
 export type IntervalsSync = {
@@ -153,15 +156,14 @@ export type Benchmark = {
 
 export type Settings = {
   baselineDays: number;
-  weights: Record<MetricKey, number>;
+  weights: Record<ScoreKey, number>;
   /** Optional weekly mechanical work target, in kJ. Blank means no target. */
   weeklyKjTarget: number | null;
 };
 
-export const METRIC_KEYS: MetricKey[] = [
+/** Score metrics only. HRV is read by the long-term indicator in hrv-trend.ts. */
+export const METRIC_KEYS: ScoreKey[] = [
   'restingHr',
-  'hrvRmssd',
-  'hrvSdnn',
   'sleepQuality',
   'soreness',
   'fatigue',
