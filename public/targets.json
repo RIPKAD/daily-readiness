@@ -1,17 +1,6 @@
 {
-  "updated": "2026-12-06T15:09:13-07:00",
+  "updated": "2026-12-07T06:18:19-07:00",
   "days": {
-    "2026-11-22": {
-      "kcal": 1829,
-      "protein": 149,
-      "carbs": 62,
-      "fat": 109,
-      "day_type": "easy",
-      "planned_kj": 0,
-      "actual_kj": null,
-      "revised": true,
-      "note": "Rest day, 250 kcal deficit"
-    },
     "2026-11-23": {
       "kcal": 2293,
       "protein": 149,
@@ -176,6 +165,17 @@
       "actual_kj": null,
       "revised": false,
       "note": "Easy day, maintenance, 317 kJ planned"
+    },
+    "2026-12-08": {
+      "kcal": 2820,
+      "protein": 149,
+      "carbs": 282,
+      "fat": 122,
+      "day_type": "easy",
+      "planned_kj": 633,
+      "actual_kj": null,
+      "revised": false,
+      "note": "Easy day, maintenance, 633 kJ planned"
     }
   }
 }
