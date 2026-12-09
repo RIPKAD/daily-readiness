@@ -106,6 +106,34 @@ export function renderToday(main: HTMLElement): void {
   note.placeholder = 'Optional. Travel, a late meal, a niggle.';
   form.append(field('Note', note));
 
+  const sickRow = el('label', 'check-row');
+  const sickBox = el('input');
+  sickBox.type = 'checkbox';
+  sickBox.checked = current.sick === true;
+  sickRow.append(sickBox, el('span', '', 'Sick / symptoms'));
+  form.append(sickRow);
+  form.append(el('p', 'hint sick-hint', 'Optional. A sick day still shows its score, but it is left out of your baselines, weight suggestions, and the 60-day HRV baseline.'));
+
+  const symptoms = el('input');
+  symptoms.type = 'text';
+  symptoms.maxLength = 200;
+  symptoms.autocomplete = 'off';
+  symptoms.placeholder = 'Optional. Sore throat, fever, congestion…';
+  symptoms.value = current.symptoms ?? '';
+  const symptomsField = field('Symptoms', symptoms, 'Short note. Saved only when Sick / symptoms is on.');
+  symptomsField.style.display = sickBox.checked ? '' : 'none';
+  form.append(symptomsField);
+
+  sickBox.addEventListener('change', () => {
+    current.sick = sickBox.checked;
+    symptomsField.style.display = sickBox.checked ? '' : 'none';
+    refreshValidity(current, error, saveButton);
+    paintScore(scorePanel);
+  });
+  symptoms.addEventListener('input', () => {
+    current.symptoms = symptoms.value;
+  });
+
   const context = el('div', 'context');
   context.id = 'intervals-context';
   form.append(context);
@@ -240,6 +268,13 @@ function paintScore(panel: HTMLElement): void {
     panel.append(el('p', 'lede', result.status === 'no-weight'
       ? 'These metrics have a baseline, and their weights are zero.'
       : 'Keep logging. A metric joins the score after about seven earlier days.'));
+  }
+
+  if (!example && draft.sick === true) {
+    const sickLine = el('p', 'sick-flag', 'Sick / symptoms');
+    if (draft.symptoms?.trim()) sickLine.append(el('span', 'sick-symptoms', ` · ${draft.symptoms.trim()}`));
+    panel.append(sickLine);
+    panel.append(el('p', 'hint', 'This morning is marked sick. Its score is still shown, and this day is left out of baselines and weight suggestions.'));
   }
 
   if (!(result.status === 'empty' && !example)) {
@@ -412,6 +447,8 @@ async function save(current: CheckIn, error: HTMLElement, saveButton: HTMLButton
     return;
   }
   saveButton.disabled = true;
+  current.sick = current.sick === true;
+  current.symptoms = current.sick ? (current.symptoms ?? '').trim().slice(0, 200) : '';
   current.updatedAt = new Date().toISOString();
   current.intervals = { state: 'local', message: 'Saved on this phone.', at: current.updatedAt };
   if (state.apiKey) {
@@ -462,7 +499,7 @@ function validate(current: CheckIn): string[] {
   if (current.hrvRmssd != null && Number.isFinite(current.hrvRmssd) && (current.hrvRmssd < 1 || current.hrvRmssd > 400)) problems.push('rMSSD should be between 1 and 400 ms.');
   if (current.hrvSdnn != null && Number.isFinite(current.hrvSdnn) && (current.hrvSdnn < 1 || current.hrvSdnn > 400)) problems.push('SDNN should be between 1 and 400 ms.');
   if (current.weightLb != null && Number.isFinite(current.weightLb) && (current.weightLb < 50 || current.weightLb > 500)) problems.push('Weight should be between 50 and 500 lb.');
-  const any = METRIC_KEYS.some((key) => finiteMetric(current[key])) || current.note.trim() || finiteMetric(current.weightLb);
+  const any = METRIC_KEYS.some((key) => finiteMetric(current[key])) || current.note.trim() || finiteMetric(current.weightLb) || current.sick === true;
   if (!any) problems.push('Enter at least one field.');
   return problems;
 }

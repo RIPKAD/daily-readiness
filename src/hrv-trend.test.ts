@@ -149,3 +149,34 @@ describe('HRV indicator', () => {
     expect(result.status).toBe('ready');
   });
 });
+
+describe('sick days in the HRV indicator', () => {
+  it('leaves sick days out of the 60-day baseline but keeps them in the 7-day signal', () => {
+    const healthy = steady(30, 50, 4);
+    const readings: HrvReading[] = healthy.map((value, index) => ({ date: addDays(START, index), hrvRmssd: value }));
+    const end = lastDate(readings);
+    const plain = hrvIndicator(readings, end);
+
+    // Same values, but mark three of them sick: baseline should match a set with those readings removed.
+    const marked = readings.map((reading, index) => (index < 3 ? { ...reading, sick: true } : reading));
+    const removed = readings.filter((_, index) => index >= 3);
+    const flagged = hrvIndicator(marked, end);
+    const without = hrvIndicator(removed, end);
+    expect(flagged.n).toBe(27);
+    expect(flagged.now!.base).toBeCloseTo(without.now!.base, 8);
+    expect(flagged.now!.lo).toBeCloseTo(without.now!.lo, 8);
+    expect(flagged.now!.signal).toBeCloseTo(plain.now!.signal, 8);
+  });
+
+  it('keeps a sick day in the 7-day signal so illness still shows as a drop', () => {
+    const values = [...steady(30, 60, 3), 30, 28, 27, 26, 26, 25, 25];
+    const readings: HrvReading[] = values.map((value, index) => ({
+      date: addDays(START, index),
+      hrvRmssd: value,
+      sick: index >= 30,
+    }));
+    const result = hrvIndicator(readings, lastDate(readings));
+    expect(result.now!.position).toBe('below');
+    expect(result.flags.sustainedDrop).toBe(true);
+  });
+});

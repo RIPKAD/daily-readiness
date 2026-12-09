@@ -1,7 +1,7 @@
 const NS = 'http://www.w3.org/2000/svg';
 
 export function lineChart(
-  points: { label: string; value: number }[],
+  points: { label: string; value: number; sick?: boolean }[],
   options: { min?: number; max?: number; zones?: boolean } = {},
 ): SVGSVGElement {
   const svg = document.createElementNS(NS, 'svg');
@@ -39,9 +39,14 @@ export function lineChart(
     dot.setAttribute('cx', xAt(index).toFixed(1));
     dot.setAttribute('cy', yAt(point.value).toFixed(1));
     dot.setAttribute('r', points.length > 40 ? '2' : '3');
-    dot.setAttribute('fill', '#f3f1ec');
+    dot.setAttribute('fill', point.sick ? '#e08a7a' : '#f3f1ec');
+    if (point.sick) {
+      dot.setAttribute('r', points.length > 40 ? '3.5' : '5');
+      dot.setAttribute('stroke', '#f3d2c8');
+      dot.setAttribute('stroke-width', '1.5');
+    }
     const title = document.createElementNS(NS, 'title');
-    title.textContent = `${point.label}: ${point.value}`;
+    title.textContent = `${point.label}: ${point.value}${point.sick ? ' · sick' : ''}`;
     dot.append(title);
     svg.append(dot);
   }

@@ -39,6 +39,10 @@ export type CheckIn = {
   atl: number | null;
   /** Hours, from intervals sleepSecs. Not part of the score. */
   sleepHours: number | null;
+  /** Sick or symptomatic this morning. Missing or false means not sick. Sick days are left out of baselines and weight suggestions. */
+  sick?: boolean;
+  /** Optional short note about symptoms. Only meaningful when sick is true. */
+  symptoms?: string;
   updatedAt: string;
   intervals: IntervalsSync;
 };

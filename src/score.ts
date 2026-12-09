@@ -12,7 +12,12 @@ export const SCORE_GAIN = 15;
 
 export type Band = 'green' | 'amber' | 'red';
 
-export type MetricReading = { date: string } & Partial<Record<MetricKey, number | null>>;
+export type MetricReading = { date: string; sick?: boolean | null } & Partial<Record<MetricKey, number | null>>;
+
+/** A morning flagged sick or symptomatic. Missing or false means not sick. */
+export function isSick(entry: { sick?: boolean | null } | null | undefined): boolean {
+  return entry?.sick === true;
+}
 
 export type Contribution = {
   key: ScoreKey;
@@ -101,6 +106,8 @@ function baselineValues(entries: MetricReading[], key: MetricKey, date: string, 
   const values: number[] = [];
   for (const entry of entries) {
     if (entry.date < start || entry.date >= date) continue;
+    // Sick days are left out of the baseline used to calibrate other days.
+    if (isSick(entry)) continue;
     const value = finiteOrNull(entry[key]);
     if (value != null) values.push(value);
   }
@@ -271,10 +278,12 @@ export function suggestWeights(
     if (!Number.isFinite(workout.quality)) continue;
     qualityByDate.set(workout.date, workout.quality);
   }
+  // Sick days are left out of the paired days used for weight suggestions.
+  const sickDates = new Set(entries.filter((entry) => isSick(entry)).map((entry) => entry.date));
   const pairedDates = entries
     .map((entry) => entry.date)
     .filter((date, index, all) => all.indexOf(date) === index)
-    .filter((date) => qualityByDate.has(date))
+    .filter((date) => qualityByDate.has(date) && !sickDates.has(date))
     .sort();
 
   const rows: SuggestionRow[] = METRIC_KEYS.map((key) => ({

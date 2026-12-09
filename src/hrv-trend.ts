@@ -31,6 +31,8 @@ export type HrvReading = {
   hrvRmssd?: number | null;
   restingHr?: number | null;
   fatigue?: number | null;
+  /** Sick or symptomatic. Missing or false means not sick. Sick days are left out of the 60-day baselines. */
+  sick?: boolean | null;
 };
 
 export type HrvPosition = 'below' | 'within' | 'above';
@@ -90,11 +92,13 @@ function windowOf(
   pick: (reading: HrvReading) => number | null,
   end: string,
   days: number,
+  skipSick = false,
 ): number[] {
   const start = addDays(end, -(days - 1));
   const out: number[] = [];
   for (const reading of readings) {
     if (reading.date < start || reading.date > end) continue;
+    if (skipSick && reading.sick === true) continue;
     const value = pick(reading);
     if (value != null) out.push(value);
   }
@@ -110,7 +114,7 @@ function lnPick(reading: HrvReading): number | null {
 }
 
 function pointAt(readings: HrvReading[], date: string): { point: HrvPoint | null; n: number } {
-  const base = stats(windowOf(readings, lnPick, date, HRV_BASELINE_DAYS));
+  const base = stats(windowOf(readings, lnPick, date, HRV_BASELINE_DAYS, true));
   if (base.n < HRV_MIN_BASELINE_READINGS) return { point: null, n: base.n };
   const recent = windowOf(readings, lnPick, date, HRV_SIGNAL_DAYS);
   if (recent.length < HRV_MIN_SIGNAL_READINGS) return { point: null, n: base.n };
@@ -203,7 +207,7 @@ export function hrvIndicator(all: HrvReading[], asOf: string, trendDays = 90): H
   let streak = 0;
   for (let i = positions.length - 1; i >= 0 && positions[i] === 'below'; i--) streak += 1;
 
-  const rhrAll = windowOf(readings, (reading) => validNumber(reading.restingHr), latestDate, HRV_BASELINE_DAYS);
+  const rhrAll = windowOf(readings, (reading) => validNumber(reading.restingHr), latestDate, HRV_BASELINE_DAYS, true);
   const rhrRecent = windowOf(readings, (reading) => validNumber(reading.restingHr), latestDate, HRV_SIGNAL_DAYS);
   let rhr: HrvIndicator['rhr'] = null;
   if (rhrAll.length >= HRV_MIN_BASELINE_READINGS && rhrRecent.length >= HRV_MIN_SIGNAL_READINGS) {

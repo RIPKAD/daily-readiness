@@ -157,3 +157,44 @@ describe('backup exchange', () => {
     expect(mainWorkoutByDate(detected.backup.workouts).get('2026-11-21')?.id).toBe('also-old');
   });
 });
+
+describe('sick flag in backups', () => {
+  it('round-trips sick and symptoms through JSON and CSV', () => {
+    const checkin = blankCheckIn('2026-12-08');
+    checkin.feeling = 4;
+    checkin.sick = true;
+    checkin.symptoms = 'sore throat, chills';
+    const json = exportBackup({ settings: defaultSettings(), checkins: [checkin], workouts: [], benchmarks: [] });
+    const detected = detectImport(json);
+    expect(detected.kind).toBe('json');
+    if (detected.kind !== 'json') return;
+    expect(detected.backup.checkins[0].sick).toBe(true);
+    expect(detected.backup.checkins[0].symptoms).toBe('sore throat, chills');
+
+    const csv = exportCheckinsCsv([checkin]);
+    expect(csv.split('\n')[0].split(',')).toContain('sick');
+    const fromCsv = detectImport(csv);
+    expect(fromCsv.kind).toBe('checkins');
+    if (fromCsv.kind !== 'checkins') return;
+    expect(fromCsv.checkins[0].sick).toBe(true);
+    expect(fromCsv.checkins[0].symptoms).toBe('sore throat, chills');
+  });
+
+  it('loads older entries with no sick field as not sick', () => {
+    const old = JSON.stringify({
+      kind: 'daily-readiness',
+      checkins: [{ date: '2026-11-23', restingHr: 55, feeling: 5 }],
+    });
+    const detected = detectImport(old);
+    expect(detected.kind).toBe('json');
+    if (detected.kind !== 'json') return;
+    expect(detected.backup.checkins[0].sick).toBe(false);
+
+    const csv = 'date,resting_hr_bpm,feeling\n2026-11-23,55,5\n';
+    const fromCsv = detectImport(csv);
+    expect(fromCsv.kind).toBe('checkins');
+    if (fromCsv.kind !== 'checkins') return;
+    expect(fromCsv.checkins[0].sick).toBe(false);
+    expect(fromCsv.checkins[0].symptoms).toBe('');
+  });
+});

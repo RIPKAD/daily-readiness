@@ -66,7 +66,8 @@ export function renderHistory(main: HTMLElement): void {
     const first = points[0];
     chart.setAttribute('aria-label', `${selectLabel(series)} from ${first.label} to ${latest.label}. Latest ${latest.value}.`);
     main.append(chart);
-    main.append(el('p', 'hint', `${first.label} to ${latest.label} · latest ${latest.value}`));
+    const sickCount = points.filter((point) => point.sick).length;
+    main.append(el('p', 'hint', `${first.label} to ${latest.label} · latest ${latest.value}${sickCount ? ` · ${sickCount} sick day${sickCount === 1 ? '' : 's'} marked in red (still plotted, left out of baselines)` : ''}`));
   }
 
   hrvTrendSection(main, state.checkins, todayIso());
@@ -85,7 +86,8 @@ export function renderHistory(main: HTMLElement): void {
           ? 'Building baseline'
           : scoreDay(state.checkins, date, state.settings).score!.toFixed(1))
         : '';
-      const label = [formatLong(date), score, marker].filter(Boolean).join(' · ');
+      const sick = checkin?.sick === true ? 'Sick' : '';
+      const label = [formatLong(date), score, sick, marker].filter(Boolean).join(' · ');
       const row = button(label, 'log-link', () => {
         location.hash = checkin ? `#today/${date}` : `#strength/${date}`;
       });
@@ -147,14 +149,14 @@ export function renderHistory(main: HTMLElement): void {
   }
 }
 
-function buildSeries(key: SeriesKey): { label: string; value: number }[] {
+function buildSeries(key: SeriesKey): { label: string; value: number; sick?: boolean }[] {
   const start = range === 'all' ? '0000-01-01' : addDays(todayIso(), -range);
   if (key === 'score') {
     return state.checkins
       .filter((checkin) => checkin.date >= start)
       .map((checkin) => ({ checkin, result: scoreDay(state.checkins, checkin.date, state.settings) }))
       .filter((item) => item.result.score != null)
-      .map((item) => ({ label: formatShort(item.checkin.date), value: Number(item.result.score!.toFixed(1)) }));
+      .map((item) => ({ label: formatShort(item.checkin.date), value: Number(item.result.score!.toFixed(1)), sick: item.checkin.sick === true }));
   }
   if (key === 'workout') {
     const byDate = new Map<string, number[]>();

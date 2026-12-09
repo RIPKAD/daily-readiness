@@ -436,3 +436,63 @@ describe('main workout of the day', () => {
     expect(mainWorkoutByDate([newer, older]).get('2026-11-21')?.id).toBe('new');
   });
 });
+
+describe('sick days', () => {
+  const dates = Array.from({ length: 9 }, (_, index) => addDays('2026-10-01', index));
+
+  function history(sickIndex: number | null): MetricReading[] {
+    return dates.map((date, index) => ({
+      date,
+      restingHr: index === sickIndex ? 80 : 50 + (index % 3),
+      feeling: index === sickIndex ? 1 : 5 + (index % 2),
+      ...(index === sickIndex ? { sick: true } : {}),
+    }));
+  }
+
+  it('treats a missing or false sick flag as not sick', () => {
+    const plain = history(null);
+    const explicit = plain.map((entry) => ({ ...entry, sick: false }));
+    const today = { date: '2026-10-10', restingHr: 51, feeling: 6 };
+    const a = scoreDay([...plain, today], '2026-10-10', settings());
+    const b = scoreDay([...explicit, today], '2026-10-10', settings());
+    expect(a.status).toBe('ready');
+    expect(b.score).toBe(a.score);
+  });
+
+  it('leaves sick days out of the baseline but still scores the sick morning itself', () => {
+    const clean = history(null).map((entry, index) => ({ ...entry, restingHr: 50 + (index % 3), feeling: 5 + (index % 2) }));
+    const withSick = history(3);
+    const today = { date: '2026-10-10', restingHr: 51, feeling: 6 };
+    const expected = scoreDay([...clean.filter((_, index) => index !== 3), today], '2026-10-10', settings());
+    const actual = scoreDay([...withSick, today], '2026-10-10', settings());
+    expect(actual.score).toBeCloseTo(expected.score!, 10);
+    expect(actual.contributions.every((item) => item.baselineN === 8)).toBe(true);
+
+    // The sick morning keeps its own raw score, computed against the healthy baseline.
+    const sickToday = { date: '2026-10-10', restingHr: 62, feeling: 3, sick: true };
+    const healthyToday = { date: '2026-10-10', restingHr: 62, feeling: 3 };
+    const sickScored = scoreDay([...clean, sickToday], '2026-10-10', settings());
+    const healthyScored = scoreDay([...clean, healthyToday], '2026-10-10', settings());
+    expect(sickScored.status).toBe('ready');
+    expect(sickScored.score).toBeCloseTo(healthyScored.score!, 10);
+  });
+
+  it('leaves sick days out of the paired days for weight suggestions', () => {
+    const entries: MetricReading[] = [];
+    const workouts: WorkoutPair[] = [];
+    for (let i = 0; i < 40; i++) {
+      const date = addDays('2026-03-01', i);
+      const feeling = (i % 8) + 1;
+      entries.push({ date, feeling });
+      workouts.push({ date, quality: feeling });
+    }
+    const before = suggestWeights(entries, workouts, settings());
+    expect(before.ready).toBe(true);
+    expect(before.pairedDays).toBe(40);
+
+    const sickEntries = entries.map((entry, index) => (index < 3 ? { ...entry, sick: true } : entry));
+    const after = suggestWeights(sickEntries, workouts, settings());
+    expect(after.pairedDays).toBe(37);
+    expect(after.ready).toBe(false);
+  });
+});

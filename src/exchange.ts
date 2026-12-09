@@ -44,6 +44,8 @@ const CHECKIN_HEADER = [
   'ctl',
   'atl',
   'sleep_hours',
+  'sick',
+  'symptoms',
 ];
 
 export function exportBackup(input: {
@@ -133,6 +135,8 @@ export function exportCheckinsCsv(checkins: CheckIn[]): string {
       cell(checkin.ctl),
       cell(checkin.atl),
       cell(checkin.sleepHours),
+      checkin.sick === true ? 'yes' : '',
+      cell(checkin.sick === true ? checkin.symptoms : ''),
     ].join(','));
   }
   return `${lines.join('\n')}\n`;
@@ -320,6 +324,8 @@ function parseCheckinCsv(text: string): { checkins: CheckIn[]; warnings: string[
     checkin.ctl = numAt(row, index, 'ctl');
     checkin.atl = numAt(row, index, 'atl');
     checkin.sleepHours = numAt(row, index, 'sleep_hours');
+    checkin.sick = sickText(cellAt(row, index, 'sick'));
+    checkin.symptoms = checkin.sick ? symptomsText(cellAt(row, index, 'symptoms')) : '';
     checkins.push(checkin);
   }
   return { checkins, warnings: warnings.slice(0, 6) };
@@ -344,6 +350,8 @@ function cleanCheckin(raw: unknown): CheckIn | null {
   checkin.ctl = num(row.ctl);
   checkin.atl = num(row.atl);
   checkin.sleepHours = num(row.sleepHours);
+  checkin.sick = row.sick === true;
+  checkin.symptoms = checkin.sick ? symptomsText(row.symptoms) : '';
   if (row.intervals && typeof row.intervals === 'object') {
     const state = row.intervals.state;
     checkin.intervals = {
@@ -441,4 +449,20 @@ function cell(value: string | number | null | undefined): string {
 
 export function isWorkoutQuality(value: number): value is WorkoutQuality {
   return WORKOUT_QUALITY.some((option) => option.value === value);
+}
+
+function cellAt(row: string[], index: Map<string, number>, name: string): string | undefined {
+  const position = index.get(name);
+  return position == null ? undefined : row[position];
+}
+
+function sickText(value: unknown): boolean {
+  if (typeof value !== 'string') return false;
+  return ['yes', 'y', 'true', '1', 'sick'].includes(value.trim().toLowerCase());
+}
+
+const SYMPTOMS_MAX = 200;
+
+function symptomsText(value: unknown): string {
+  return typeof value === 'string' ? value.trim().slice(0, SYMPTOMS_MAX) : '';
 }

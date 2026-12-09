@@ -99,6 +99,8 @@ export function blankCheckIn(date: string, now = new Date().toISOString()): Chec
     ctl: null,
     atl: null,
     sleepHours: null,
+    sick: false,
+    symptoms: '',
     updatedAt: now,
     intervals: { state: 'local', message: '' },
   };

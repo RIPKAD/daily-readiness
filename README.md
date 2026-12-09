@@ -55,6 +55,8 @@ For each metric with at least 7 values in the previous window (default 42 days, 
 4. Take the weighted mean of those z-scores.
 5. `score = clamp(50 + 15 × weighted mean z, 0, 100)`.
 
+**Sick / symptoms.** Each morning has an optional Sick / symptoms toggle and an optional short symptoms note. Older entries with no flag count as not sick. A sick morning still shows its own score, with a Sick marker on Today and in History. Sick mornings are left out of the baselines other days are scored against, out of the paired days for Suggest weights, and out of the 60-day HRV and resting-HR baselines of the long-term HRV indicator. They stay in the 7-day HRV signal, so illness still shows as a drop.
+
 Green is 65 and up, amber is 40–64.9, red is below 40. The bars under the score are each metric’s signed points. They add up to `score − 50` before the clamp.
 
 **Suggest weights** needs about 40 days that have both a check-in and a main workout for that same date. The main workout is the one marked Main. Otherwise it is the session with the most kilojoules, then the longest moving time, then the most recently updated log. The correlation uses that session’s quality only. Nothing is applied until you press the button.
