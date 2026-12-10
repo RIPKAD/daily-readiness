@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-10T06:15:09-07:00",
+  "updated": "2026-12-10T11:09:08-07:00",
   "days": {
     "2026-11-26": {
       "kcal": 2972,
@@ -156,15 +156,15 @@
       "note": "Loading day, maintenance, revised after 634 kJ ride"
     },
     "2026-12-10": {
-      "kcal": 2819,
+      "kcal": 2800,
       "protein": 149,
-      "carbs": 282,
-      "fat": 122,
+      "carbs": 280,
+      "fat": 120,
       "day_type": "step-test",
       "planned_kj": 633,
-      "actual_kj": null,
-      "revised": false,
-      "note": "Step-test day, maintenance, 633 kJ planned"
+      "actual_kj": 642,
+      "revised": true,
+      "note": "Step-test day, maintenance, revised after 642 kJ ride"
     },
     "2026-12-11": {
       "kcal": 3885,
