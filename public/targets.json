@@ -1,17 +1,6 @@
 {
-  "updated": "2026-12-10T11:09:08-07:00",
+  "updated": "2026-12-11T06:18:58-07:00",
   "days": {
-    "2026-11-26": {
-      "kcal": 2972,
-      "protein": 149,
-      "carbs": 234,
-      "fat": 160,
-      "day_type": "loading",
-      "planned_kj": 0,
-      "actual_kj": null,
-      "revised": true,
-      "note": "Loading day, no deficit, Manitou Incline + Barr Trail hike, revised after hike"
-    },
     "2026-11-27": {
       "kcal": 3100,
       "protein": 136,
@@ -176,6 +165,17 @@
       "actual_kj": null,
       "revised": false,
       "note": "Loading day, maintenance, 1,500 kJ planned"
+    },
+    "2026-12-12": {
+      "kcal": 2430,
+      "protein": 149,
+      "carbs": 243,
+      "fat": 96,
+      "day_type": "easy",
+      "planned_kj": 317,
+      "actual_kj": null,
+      "revised": false,
+      "note": "Easy day, maintenance, 317 kJ planned"
     }
   }
 }
