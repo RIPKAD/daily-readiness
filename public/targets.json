@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-21T06:24:47-07:00",
+  "updated": "2026-12-21T17:09:23-07:00",
   "days": {
     "2026-12-07": {
       "kcal": 2810,
@@ -156,15 +156,15 @@
       "note": "Easy day, maintenance, 500 kJ planned"
     },
     "2026-12-21": {
-      "kcal": 2655,
+      "kcal": 2658,
       "protein": 149,
       "carbs": 266,
       "fat": 111,
       "day_type": "easy",
       "planned_kj": 500,
-      "actual_kj": null,
-      "revised": false,
-      "note": "Easy day, maintenance, 500 kJ planned"
+      "actual_kj": 500,
+      "revised": true,
+      "note": "Easy day, maintenance, revised after 500 kJ ride"
     },
     "2026-12-22": {
       "kcal": 3516,
