@@ -1,5 +1,5 @@
 {
-  "updated": "2027-01-01T06:25:44-07:00",
+  "updated": "2027-01-01T13:02:23-07:00",
   "days": {
     "2026-12-18": {
       "kcal": 3738,
@@ -156,14 +156,14 @@
       "note": "Rest day, maintenance"
     },
     "2027-01-01": {
-      "kcal": 2041,
+      "kcal": 2283,
       "protein": 149,
-      "carbs": 204,
-      "fat": 70,
+      "carbs": 228,
+      "fat": 86,
       "day_type": "easy",
       "planned_kj": 0,
       "actual_kj": null,
-      "revised": false,
+      "revised": true,
       "note": "Rest day, maintenance"
     },
     "2027-01-02": {
